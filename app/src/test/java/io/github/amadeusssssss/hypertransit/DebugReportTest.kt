@@ -71,4 +71,17 @@ class DebugReportTest {
         assertTrue(report.contains("17:00:00.000 I hook ok"))
         assertTrue(report.contains("ping: (no response / empty)"))
     }
+
+    @Test
+    fun `checkAmapVersion classifies supported, unsupported, and unknown versions`() {
+        assertEquals(DebugReport.AmapSupport.SUPPORTED, DebugReport.checkAmapVersion("17.03.0.2008"))
+        assertEquals(DebugReport.AmapSupport.SUPPORTED, DebugReport.checkAmapVersion("17.05.0.2001"))
+        assertEquals(DebugReport.AmapSupport.SUPPORTED, DebugReport.checkAmapVersion("18.00.0.1000"))
+        assertEquals(DebugReport.AmapSupport.SUPPORTED, DebugReport.checkAmapVersion("17.00.0.2005"))
+        assertEquals(DebugReport.AmapSupport.UNSUPPORTED, DebugReport.checkAmapVersion("17.02.2.2014"))
+        assertEquals(DebugReport.AmapSupport.UNSUPPORTED, DebugReport.checkAmapVersion("17.01.0.2000"))
+        assertEquals(DebugReport.AmapSupport.UNSUPPORTED, DebugReport.checkAmapVersion("16.10.0.2000"))
+        assertEquals(DebugReport.AmapSupport.UNKNOWN, DebugReport.checkAmapVersion(""))
+        assertEquals(DebugReport.AmapSupport.UNKNOWN, DebugReport.checkAmapVersion("unknown"))
+    }
 }

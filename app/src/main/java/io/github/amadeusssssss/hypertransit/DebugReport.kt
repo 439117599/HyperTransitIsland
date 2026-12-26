@@ -11,6 +11,26 @@ object DebugReport {
         INACTIVE,
     }
 
+    enum class AmapSupport {
+        SUPPORTED,
+        UNSUPPORTED,
+        UNKNOWN,
+    }
+
+    fun checkAmapVersion(versionName: String): AmapSupport {
+        val trimmed = versionName.trim()
+        if (trimmed.isEmpty()) return AmapSupport.UNKNOWN
+        if (trimmed == "17.00.0.2005") return AmapSupport.SUPPORTED
+        val match = Regex("^(\\d+)\\.(\\d+)").find(trimmed) ?: return AmapSupport.UNKNOWN
+        val major = match.groupValues[1].toIntOrNull() ?: return AmapSupport.UNKNOWN
+        val minor = match.groupValues[2].toIntOrNull() ?: return AmapSupport.UNKNOWN
+        return if (major > 17 || (major == 17 && minor >= 3)) {
+            AmapSupport.SUPPORTED
+        } else {
+            AmapSupport.UNSUPPORTED
+        }
+    }
+
     data class Snapshot(
         val generatedAt: String,
         val moduleVersion: String,

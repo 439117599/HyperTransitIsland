@@ -55,6 +55,11 @@
     <string name="section_about">About</string>
     <string name="about_version_title">Hyper Transit Island v%1$s</string>
     <string name="about_license_summary">Open-source under AGPL-3.0 · Credits: HyperMusicCover &amp; miuix</string>
+    <string name="amap_version_warning">Current Amap version (%1$s) is not fully supported. Please update to 17.03.0.2008 or newer.</string>
+    <string name="about_supported_amap_title">Supported Amap Versions</string>
+    <string name="about_supported_amap_installed">Recommended: 17.03.0.2008+ (installed: %1$s)</string>
+    <string name="about_supported_amap_unsupported">Recommended: 17.03.0.2008+ (installed: %1$s, update recommended)</string>
+    <string name="about_supported_amap_missing">Recommended: 17.03.0.2008+ (not installed)</string>
     <string name="pref_language">App Language</string>
     <string name="language_follow_system">Follow System</string>
     <string name="language_zh">简体中文</string>

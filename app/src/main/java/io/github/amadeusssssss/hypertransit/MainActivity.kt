@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
     private var apiVersion by mutableIntStateOf(0)
     private var sysuiPing by mutableStateOf("")
     private var amapPing by mutableStateOf("")
+    private var amapVersionName by mutableStateOf("")
     private var restartMessage by mutableStateOf("")
 
     private var enabled by mutableStateOf(true)
@@ -201,6 +202,7 @@ class MainActivity : ComponentActivity() {
 
         val amapInstalled = isInstalled(TransitContract.PKG_AMAP)
         val hmcInstalled = isInstalled(TransitContract.PKG_HMC)
+        amapVersionName = packageVersionName(TransitContract.PKG_AMAP)
 
         setContent {
             val controller = remember { ThemeController(ColorSchemeMode.System) }
@@ -305,6 +307,7 @@ class MainActivity : ComponentActivity() {
                 TransitSettingsScreen(
                     apiVersion = apiVersion,
                     amapInstalled = amapInstalled,
+                    amapVersionName = amapVersionName,
                     hmcInstalled = hmcInstalled,
                     sysuiPing = sysuiPing,
                     amapPing = amapPing,
@@ -389,6 +392,7 @@ class MainActivity : ComponentActivity() {
     }.getOrDefault(false)
 
     private fun refreshPings() {
+        amapVersionName = packageVersionName(TransitContract.PKG_AMAP)
         sendOrdered(
             Intent(TransitContract.ACTION_SYSUI_PROBE)
                 .setPackage(TransitContract.PKG_SYSUI)
@@ -446,6 +450,11 @@ class MainActivity : ComponentActivity() {
                 .putExtra(key, value)
         )
     }
+
+    private fun packageVersionName(pkg: String): String = runCatching {
+        val info = packageManager.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
+        info.versionName.orEmpty()
+    }.getOrDefault("")
 
     private fun packageVersion(pkg: String): String = runCatching {
         val info = packageManager.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
@@ -638,6 +647,7 @@ class MainActivity : ComponentActivity() {
 private fun TransitSettingsScreen(
     apiVersion: Int,
     amapInstalled: Boolean,
+    amapVersionName: String,
     hmcInstalled: Boolean,
     sysuiPing: String,
     amapPing: String,
@@ -731,6 +741,7 @@ private fun TransitSettingsScreen(
                 val amapOk = amapPing.startsWith("ok|")
                 val sysuiOk = sysuiPing.startsWith("ok|")
                 val activation = DebugReport.resolveActivation(apiVersion, amapOk, sysuiOk)
+                val amapSupport = DebugReport.checkAmapVersion(amapVersionName)
                 val allReady = activation != DebugReport.ActivationState.INACTIVE
                 val dark = isSystemInDarkTheme()
 
@@ -860,6 +871,22 @@ private fun TransitSettingsScreen(
                                     stringResource(R.string.scope_waiting)
                                 },
                                 modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+
+                    if (amapInstalled && amapSupport == DebugReport.AmapSupport.UNSUPPORTED) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(CardDefaults.CornerRadius))
+                                .background(if (dark) Color(0xFF3A2C14) else Color(0xFFFFF4DC)),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.amap_version_warning, amapVersionName),
+                                style = MiuixTheme.textStyles.footnote1,
+                                color = if (dark) Color(0xFFF59E0B) else Color(0xFF9A5B00),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                             )
                         }
                     }
@@ -1029,6 +1056,19 @@ private fun TransitSettingsScreen(
                             title = stringResource(R.string.about_version_title, BuildConfig.VERSION_NAME),
                             summary = stringResource(R.string.about_license_summary),
                             onClick = onOpenReleases,
+                        )
+                        val amapSupport = DebugReport.checkAmapVersion(amapVersionName)
+                        val supportedAmapSummary = when {
+                            !amapInstalled || amapVersionName.isEmpty() ->
+                                stringResource(R.string.about_supported_amap_missing)
+                            amapSupport == DebugReport.AmapSupport.UNSUPPORTED ->
+                                stringResource(R.string.about_supported_amap_unsupported, amapVersionName)
+                            else ->
+                                stringResource(R.string.about_supported_amap_installed, amapVersionName)
+                        }
+                        BasicComponent(
+                            title = stringResource(R.string.about_supported_amap_title),
+                            summary = supportedAmapSummary,
                         )
                         val currentLangLabel = when (appLanguageTag) {
                             "zh-CN" -> stringResource(R.string.language_zh)
